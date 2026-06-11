@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Student Task Manager</title>
+
+<style>
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:Arial, sans-serif;
+}
+
+body{
+    background:#f4f6f9;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    min-height:100vh;
+}
+
+.container{
+    background:white;
+    width:400px;
+    padding:25px;
+    border-radius:12px;
+    box-shadow:0 4px 10px rgba(0,0,0,0.1);
+}
+
+h1{
+    text-align:center;
+    margin-bottom:20px;
+}
+
+.input-section{
+    display:flex;
+    gap:10px;
+}
+
+input{
+    flex:1;
+    padding:10px;
+    border:1px solid #ccc;
+    border-radius:6px;
+}
+
+button{
+    padding:10px 15px;
+    border:none;
+    border-radius:6px;
+    cursor:pointer;
+}
+
+.add-btn{
+    background:#28a745;
+    color:white;
+}
+
+ul{
+    margin-top:20px;
+}
+
+li{
+    list-style:none;
+    background:#eee;
+    padding:10px;
+    margin-bottom:10px;
+    border-radius:6px;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+}
+
+.completed{
+    text-decoration:line-through;
+    color:gray;
+}
+
+.actions button{
+    margin-left:5px;
+}
+
+.complete-btn{
+    background:#007bff;
+    color:white;
+}
+
+.delete-btn{
+    background:#dc3545;
+    color:white;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+    <h1>Student Task Manager</h1>
+
+    <div class="input-section">
+        <input type="text" id="taskInput" placeholder="Enter task">
+        <button class="add-btn" onclick="addTask()">Add</button>
+    </div>
+
+    <ul id="taskList"></ul>
+</div>
+
+<script>
+let tasks = JSON.parse(localStorage.getItem("tasks")) || [];
+
+displayTasks();
+
+function addTask(){
+    let input = document.getElementById("taskInput");
+    let task = input.value.trim();
+
+    if(task === ""){
+        alert("Please enter a task");
+        return;
+    }
+
+    tasks.push({
+        text: task,
+        completed: false
+    });
+
+    saveTasks();
+    input.value = "";
+}
+
+function displayTasks(){
+    let list = document.getElementById("taskList");
+    list.innerHTML = "";
+
+    tasks.forEach((task,index)=>{
+        let li = document.createElement("li");
+
+        li.innerHTML = `
+            <span class="${task.completed ? 'completed' : ''}">
+                ${task.text}
+            </span>
+
+            <div class="actions">
+                <button class="complete-btn"
+                onclick="toggleTask(${index})">
+                ${task.completed ? 'Undo' : 'Done'}
+                </button>
+
+                <button class="delete-btn"
+                onclick="deleteTask(${index})">
+                Delete
+                </button>
+            </div>
+        `;
+
+        list.appendChild(li);
+    });
+}
+
+function toggleTask(index){
+    tasks[index].completed = !tasks[index].completed;
+    saveTasks();
+}
+
+function deleteTask(index){
+    tasks.splice(index,1);
+    saveTasks();
+}
+
+function saveTasks(){
+    localStorage.setItem("tasks", JSON.stringify(tasks));
+    displayTasks();
+}
+</script>
+
+</body>
+</html>
